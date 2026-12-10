@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧱 로블록스 화장실 탐험대</title>
+  <style>
+    :root {
+      --bg-page: #eef2ff;
+      --ink-dark: #0f172a;
+      --ink-muted: #475569;
+      --border-dark: #1e293b;
+      --blue-main: #2563eb;
+      --amber-main: #facc15;
+      --emerald-main: #10b981;
+      --violet-main: #7c3aed;
+      --cyan-main: #06b6d4;
+      --card-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.28) 2px, transparent 2px);
+      background-size: 20px 20px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 애니메이션 정의 */
+    @keyframes avatarBounce {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      38% { transform: translateY(-18px) scale(0.95, 1.06); }
+      75% { transform: translateY(3px) scale(1.04, 0.96); }
+    }
+    .animate-avatar-jump {
+      animation: avatarBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes avatarIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-avatar-idle {
+      animation: avatarIdle 2.2s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 파티클 애니메이션 */
+    @keyframes bubbleRise {
+      0% { transform: translateY(18px) scale(0.5); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateY(-140px) scale(1.25); opacity: 0; }
+    }
+    .particle-bubble {
+      position: absolute;
+      pointer-events: none;
+      animation: bubbleRise 1.5s ease-out forwards;
+    }
+
+    @keyframes waterDrop {
+      0% { transform: translateY(-18px) scaleY(0.8); opacity: 0; }
+      25% { opacity: 0.95; }
+      100% { transform: translateY(120px) scaleY(1.3); opacity: 0; }
+    }
+    .particle-water {
+      position: absolute;
+      pointer-events: none;
+      animation: waterDrop 1.15s ease-in forwards;
+    }
+
+    @keyframes sparklePop {
+      0% { transform: scale(0) rotate(0deg); opacity: 0; }
+      50% { transform: scale(1.35) rotate(25deg); opacity: 1; }
+      100% { transform: scale(0.75) rotate(50deg); opacity: 0; }
+    }
+    .particle-sparkle {
+      position: absolute;
+      pointer-events: none;
+      animation: sparklePop 1.25s ease-out forwards;
+    }
+
+    /* 1. 상단 로블록스 다크 슬레이트 게임 HUD 바 */
+    .hud-header {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      border-bottom: 4px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+    }
+
+    .hud-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      color: #ffffff;
+      text-align: left;
+    }
+
+    .roblox-logo-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #2563eb;
+      border: 2px solid #60a5fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-4deg);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .brand-btn:hover .roblox-logo-box {
+      transform: rotate(4deg);
+    }
+
+    .roblox-tilt-sq {
+      width: 20px;
+      height: 20px;
+      border: 4px solid #ffffff;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .roblox-tilt-dot {
+      width: 5px;
+      height: 5px;
+      background: #ffffff;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-title-row h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+    .obby-tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.3);
+      border: 1px solid rgba(96, 165, 250, 0.6);
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #bfdbfe;
+    }
+    .brand-sub {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .coin-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: #1e293b;
+      border: 2px solid rgba(250, 204, 21, 0.75);
+      color: #fde047;
+      font-size: 0.85rem;
+      font-weight: 900;
+    }
+
+    .coin-stars-mini {
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+    }
+
+    .mode-switch-box {
+      background: #1e293b;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: all 0.15s ease;
+    }
+    .mode-tab.active-explore {
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+    .mode-tab.active-mission {
+      background: #facc15;
+      color: #0f172a;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+    .mode-tab.inactive {
+      background: transparent;
+      color: #cbd5e1;
+    }
+    .mode-tab.inactive:hover {
+      color: #ffffff;
+    }
+
+    .tts-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 2px solid #34d399;
+      background: #059669;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+    .tts-btn.off {
+      border-color: #475569;
+      background: #334155;
+      color: #cbd5e1;
+    }
+
+    /* 입체 버튼 클릭 효과 */
+    .btn-roblox {
+      transition: transform 0.08s ease;
+    }
+    .btn-roblox:active {
+      transform: translateY(3px);
+    }
+
+    /* 메인 컨테이너 */
+    .main-container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    /* 2. 상단 아바타 & 힌트 말풍선 & 옷 색깔 바 */
+    .character-panel {
+      background: #ffffff;
+      border: 4px solid var(--border-dark);
+      border-radius: 24px;
+      padding: 14px 16px;
+      box-shadow: 0 6px 0 var(--border-dark);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .character-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .avatar-portrait {
+      width: 74px;
+      height: 88px;
+      border-radius: 18px;
+      background: #e0f2fe;
+      border: 3px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .speech-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .speech-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge-who {
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+    .badge-who.hint {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+
+    .badge-step-hint {
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: #fef08a;
+      border: 1.5px solid #eab308;
+      color: #713f12;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+
+    .speech-text {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    /* 옷 색깔 고르기 & 다시 듣기 (다 수준 학생도 누르기 쉬운 큰 버튼) */
+    .character-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shirt-picker {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+    }
+
+    .shirt-label {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #334155;
+      margin-right: 2px;
+    }
+
+    .color-btn {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 2.5px solid var(--border-dark);
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease;
+    }
+    .color-btn:hover {
+      transform: scale(1.06);
+    }
+    .color-btn.selected {
+      box-shadow: 0 0 0 3px #facc15;
+      transform: scale(1.06);
+    }
+    .color-blue { background: #2563eb; }
+    .color-green { background: #16a34a; }
+    .color-pink { background: #ec4899; }
+    .color-yellow { background: #eab308; color: #0f172a; text-shadow: none; }
+
+    .replay-btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: #fde047;
+      border: 2.5px solid var(--border-dark);
+      color: #422006;
+      font-size: 0.85rem;
+      font-weight: 900;
+    }
+    .replay-btn:hover {
+      background: #facc15;
+    }
+
+    /* 퀘스트 미션 진행 바 */
+    .quest-bar {
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 11px 16px;
+      border: 3px solid #334155;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .quest-bar-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .quest-stage-tag {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #facc15;
+      color: #0f172a;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+    .quest-goal-text {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+    .quest-coins-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 1.2rem;
+    }
+
+    /* 3. 화면 A: 3D 블록 화장실 맵 카드 */
+    .map-card {
+      background: #ffffff;
+      border: 4px solid var(--border-dark);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 6px 0 var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .map-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .map-top-row h2 {
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+    .map-tip-pill {
+      padding: 5px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .svg-frame {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid var(--border-dark);
+      background: #e0f2fe;
+    }
+
+    .bathroom-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .roblox-zone {
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .roblox-zone:hover, .roblox-zone:focus-visible {
+      filter: drop-shadow(0 8px 14px rgba(37, 99, 235, 0.35));
+      outline: none;
+    }
+
+    /* 맵 안에서 로블록스 캐릭터가 걸어서 이동하는 부드러운 트랜지션 */
+    #mapAvatarMover {
+      transition: transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    .zone-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 12px;
+      background: #0f172a;
+      border-top: 4px solid var(--border-dark);
+    }
+
+    .zone-big-btn {
+      padding: 14px 12px;
+      border-radius: 16px;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-sink {
+      background: #3b82f6;
+      color: #ffffff;
+      border-bottom: 4px solid #1d4ed8;
+    }
+    .btn-sink:hover { background: #60a5fa; }
+
+    .btn-toilet {
+      background: #8b5cf6;
+      color: #ffffff;
+      border-bottom: 4px solid #5b21b6;
+    }
+    .btn-toilet:hover { background: #a78bfa; }
+
+    .btn-shower {
+      background: #22d3ee;
+      color: #0f172a;
+      border-bottom: 4px solid #0e7490;
+    }
+    .btn-shower:hover { background: #67e8f9; }
+
+    /* 4. 화면 B: 선택한 구역 확대 무대 & 위생용품 카드 */
+    .zone-header-card {
+      background: #ffffff;
+      border: 4px solid var(--border-dark);
+      border-radius: 24px;
+      padding: 14px 16px;
+      box-shadow: 0 5px 0 var(--border-dark);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .zone-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .zone-icon-box {
+      font-size: 2rem;
+      background: #dbeafe;
+      border: 2.5px solid var(--border-dark);
+      padding: 8px 12px;
+      border-radius: 16px;
+    }
+    .zone-header-left h2 {
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+    .zone-header-left p {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .back-map-btn {
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      border-bottom: 4px solid #020617;
+      font-size: 0.9rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .back-map-btn:hover { background: #334155; }
+
+    .sim-stage-card {
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border: 4px solid var(--border-dark);
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 6px 0 var(--border-dark);
+      text-align: center;
+    }
+
+    .particle-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .stage-placeholder {
+      padding: 18px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .stage-placeholder .big-hand {
+      font-size: 3.6rem;
+    }
+    .stage-placeholder h3 {
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+    .stage-placeholder p {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .stage-active {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .active-zone-pill {
+      padding: 4px 12px;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .stage-visual-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .active-item-box {
+      width: 112px;
+      height: 112px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #e0f2fe, #fef9c3);
+      border: 4px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.8rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s ease;
+    }
+    .active-item-box.pop-scale {
+      transform: scale(1.12);
+    }
+
+    .stage-avatar-mini {
+      width: 86px;
+      height: 104px;
+      border-radius: 20px;
+      background: #f0f9ff;
+      border: 3px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .active-item-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+    }
+    .active-item-usage {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #334155;
+      max-width: 560px;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .step-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .step-pill {
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+    .step-arrow {
+      font-weight: 900;
+      color: #94a3b8;
+    }
+
+    .gauge-panel {
+      width: 100%;
+      max-width: 460px;
+      background: #f1f5f9;
+      border: 3px solid var(--border-dark);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gauge-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+    .gauge-track {
+      width: 100%;
+      height: 16px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid #94a3b8;
+    }
+    .gauge-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981, #facc15);
+      transition: width 0.3s ease;
+    }
+
+    .gauge-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .do-action-btn {
+      flex: 1;
+      min-width: 180px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      border-bottom: 4px solid #047857;
+      font-size: 1rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .do-action-btn:hover:not(:disabled) {
+      background: #34d399;
+    }
+    .do-action-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .item-tts-btn {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: #fde047;
+      color: #422006;
+      border: none;
+      border-bottom: 4px solid #ca8a04;
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+    .item-tts-btn:hover { background: #facc15; }
+
+    .items-section-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 0 4px;
+      margin-bottom: 8px;
+    }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .items-grid.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .item-card-btn {
+      background: #ffffff;
+      border: 4px solid var(--border-dark);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 5px 0 var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .item-card-btn:hover {
+      background: #f0f9ff;
+    }
+    .item-card-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 5px 0 #1d4ed8;
+    }
+
+    .item-emoji-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: #e0f2fe;
+      border: 2.5px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+    }
+    .item-card-btn h4 {
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+    .item-card-btn p {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    /* 5. 화면 C: 퀘스트 완료 트로피 화면 */
+    .complete-card {
+      background: #ffffff;
+      border: 4px solid var(--border-dark);
+      border-radius: 26px;
+      padding: 32px 20px;
+      box-shadow: 0 8px 0 var(--border-dark);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .clear-pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #fde047;
+      border: 2.5px solid var(--border-dark);
+      font-size: 0.85rem;
+      font-weight: 900;
+    }
+    .trophy-box {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      background: #fef9c3;
+      border: 4px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+    }
+    .stars-big {
+      font-size: 2rem;
+      letter-spacing: 4px;
+    }
+    .complete-card h2 {
+      font-size: 1.65rem;
+      font-weight: 900;
+      word-break: keep-all;
+    }
+    .complete-desc {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      max-width: 480px;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .eval-box {
+      width: 100%;
+      max-width: 500px;
+      background: #f1f5f9;
+      border: 2.5px solid var(--border-dark);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    .complete-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+      max-width: 480px;
+      margin-top: 6px;
+    }
+    .restart-btn {
+      flex: 1;
+      min-width: 190px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #facc15;
+      color: #0f172a;
+      border: none;
+      border-bottom: 4px solid #a16207;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+    .to-explore-btn {
+      flex: 1;
+      min-width: 190px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-bottom: 4px solid #1e3a8a;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    @media (max-width: 768px) {
+      .zone-btn-grid,
+      .items-grid,
+      .items-grid.cols-4 {
+        grid-template-columns: 1fr;
+      }
+      .speech-text {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 상단 로블록스 게임 HUD 바 -->
+  <header class="hud-header">
+    <div class="hud-inner">
+      <button class="brand-btn" onclick="resetToMap()" type="button">
+        <div class="roblox-logo-box">
+          <div class="roblox-tilt-sq">
+            <div class="roblox-tilt-dot"></div>
+          </div>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>로블록스 화장실 탐험대</h1>
+            <span class="obby-tag">OBBY</span>
+          </div>
+          <p class="brand-sub">중등 일상생활 활동 · 위생 시뮬레이션</p>
+        </div>
+      </button>
+
+      <div class="hud-controls">
+        <!-- 별 코인 카운터 -->
+        <div class="coin-badge">
+          <span>⭐ 별 코인: <span id="hudCoinCount">0</span> / 5</span>
+          <span class="coin-stars-mini" id="hudMiniStars">☆☆☆☆☆</span>
+        </div>
+
+        <!-- 자유 탐색 vs 퀘스트 미션 전환 -->
+        <div class="mode-switch-box">
+          <button id="modeExploreBtn" type="button" onclick="switchMode('explore')" class="mode-tab active-explore">
+            🔍 자유 탐색 모드
+          </button>
+          <button id="modeMissionBtn" type="button" onclick="switchMode('mission')" class="mode-tab inactive">
+            🎯 퀘스트 미션 모드
+          </button>
+        </div>
+
+        <!-- 자동 음성 토글 -->
+        <button id="ttsToggleBtn" type="button" onclick="toggleTts()" class="tts-btn btn-roblox">
+          <span id="ttsIcon">🔊</span>
+          <span id="ttsStatusLabel">자동 음성: 켜짐</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 게임 스테이지 -->
+  <main class="main-container">
+
+    <!-- 2. 상단 로블록스 아바타 & 힌트 말풍선 & 옷 색깔 선택 패널 -->
+    <section class="character-panel">
+      <div class="character-left">
+        <!-- 로블록스 아바타 초상화 -->
+        <div id="avatarBox" class="avatar-portrait animate-avatar-idle">
+          <svg viewBox="0 0 100 120" width="68" height="82" role="img" aria-label="로블록스 탐험대 아바타">
+            <ellipse cx="50" cy="112" rx="28" ry="5" fill="#94a3b8" opacity="0.45" />
+            <rect x="33" y="76" width="15" height="33" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="2.5" />
+            <rect x="52" y="76" width="15" height="33" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="2.5" />
+            <rect x="17" y="42" width="13" height="32" rx="4" fill="#fde047" stroke="#0f172a" stroke-width="2.5" />
+            <g transform="rotate(-18 76 46)">
+              <rect x="70" y="38" width="13" height="32" rx="4" fill="#fde047" stroke="#0f172a" stroke-width="2.5" />
+            </g>
+            <!-- 옷 색상 변경 대상 -->
+            <rect id="avatarTorso" x="31" y="41" width="38" height="36" rx="4" fill="#2563eb" stroke="#0f172a" stroke-width="2.5" />
+            <rect x="42" y="50" width="16" height="16" rx="3" fill="#ffffff" fill-opacity="0.25" />
+            <rect x="46" y="54" width="8" height="8" rx="1" fill="#facc15" transform="rotate(12 50 58)" />
+            <rect x="34" y="10" width="32" height="29" rx="7" fill="#fde047" stroke="#0f172a" stroke-width="2.5" />
+            <circle cx="44" cy="22" r="2.4" fill="#0f172a" />
+            <circle cx="56" cy="22" r="2.4" fill="#0f172a" />
+            <path d="M 43 29 Q 50 35 57 29" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- 힌트 말풍선 영역 -->
+        <div class="speech-area">
+          <div class="speech-badges">
+            <span id="speechBadge" class="badge-who">탐험대 아바타</span>
+            <span id="questStepHint" class="badge-step-hint hidden">알맞은 구역을 클릭하세요!</span>
+          </div>
+          <p id="avatarSpeechText" class="speech-text">
+            안녕! 나는 로블록스 탐험대야. 옷 색깔을 고르고 세면대, 변기, 샤워부스를 눌러 같이 위생 연습을 해보자!
+          </p>
+        </div>
+      </div>
+
+      <!-- 옷 색깔 고르기 & 다시 듣기 -->
+      <div class="character-right">
+        <div class="shirt-picker" role="group" aria-label="아바타 옷 색깔 고르기">
+          <span class="shirt-label">👕 옷 색깔:</span>
+          <button type="button" id="shirtBlue" onclick="changeAvatarColor('#2563eb', '파랑', 'shirtBlue')" class="color-btn color-blue selected btn-roblox">파랑</button>
+          <button type="button" id="shirtGreen" onclick="changeAvatarColor('#16a34a', '초록', 'shirtGreen')" class="color-btn color-green btn-roblox">초록</button>
+          <button type="button" id="shirtPink" onclick="changeAvatarColor('#ec4899', '분홍', 'shirtPink')" class="color-btn color-pink btn-roblox">분홍</button>
+          <button type="button" id="shirtYellow" onclick="changeAvatarColor('#eab308', '노랑', 'shirtYellow')" class="color-btn color-yellow btn-roblox">노랑</button>
+        </div>
+
+        <button type="button" onclick="replayAvatarSpeech()" class="replay-btn btn-roblox">
+          🔊 다시 듣기
+        </button>
+      </div>
+    </section>
+
+    <!-- [퀘스트 미션 모드 전용] 5단계 진행 스탬프 바 -->
+    <section id="questProgressBar" class="quest-bar hidden animate-pop-in">
+      <div class="quest-bar-left">
+        <span id="questStageBadge" class="quest-stage-tag">퀘스트 1 / 5</span>
+        <span id="questChecklistText" class="quest-goal-text">목표: 세면대 찾기 → 비누 사용하기</span>
+      </div>
+      <div id="questCoinsRow" class="quest-coins-row"></div>
+    </section>
+
+    <!-- 3. [화면 A] 로블록스 캐릭터가 화장실 블록 맵 바닥에 직접 서 있는 메인 뷰 -->
+    <section id="bathroomMapView" class="animate-pop-in">
+      <div class="map-card">
+        <div class="map-top-row">
+          <h2 id="mapTitle">🗺️ 화장실 블록 맵 — 로블록스 캐릭터와 이동할 구역을 클릭하세요!</h2>
+          <span class="map-tip-pill">👆 구역 그림이나 아래 큰 버튼을 누르세요</span>
+        </div>
+
+        <div class="svg-frame">
+          <svg viewBox="0 0 960 440" class="bathroom-svg" role="img" aria-label="로블록스 캐릭터가 서 있는 3D 블록 화장실 맵: 세면대, 변기, 샤워부스">
+            <defs>
+              <pattern id="robloxWall" width="40" height="40" patternUnits="userSpaceOnUse">
+                <rect width="40" height="40" fill="#e0f2fe" />
+                <rect x="2" y="2" width="36" height="36" rx="4" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2" />
+              </pattern>
+              <pattern id="robloxFloor" width="48" height="24" patternUnits="userSpaceOnUse">
+                <rect width="48" height="24" fill="#cbd5e1" />
+                <polygon points="24,0 48,12 24,24 0,12" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+              </pattern>
+            </defs>
+
+            <!-- 배경 벽과 타일 바닥 -->
+            <rect x="0" y="0" width="960" height="320" fill="url(#robloxWall)" />
+            <rect x="0" y="320" width="960" height="120" fill="url(#robloxFloor)" />
+            <line x1="0" y1="320" x2="960" y2="320" stroke="#1e293b" stroke-width="4" />
+
+            <!-- 상단 로블록스 구름 창문 -->
+            <g>
+              <rect x="415" y="16" width="130" height="66" rx="8" fill="#1e293b" />
+              <rect x="421" y="22" width="56" height="54" rx="4" fill="#7dd3fc" />
+              <rect x="483" y="22" width="56" height="54" rx="4" fill="#7dd3fc" />
+              <rect x="432" y="34" width="26" height="12" rx="4" fill="#ffffff" />
+              <rect x="495" y="46" width="28" height="12" rx="4" fill="#ffffff" />
+            </g>
+
+            <!-- [구역 1] 왼쪽: 블록 세면대 구역 -->
+            <g class="roblox-zone" tabindex="0" role="button" aria-label="세면대 구역으로 이동"
+               onclick="enterZone('sink')" onkeydown="if(event.key==='Enter') enterZone('sink')">
+              <rect x="22" y="24" width="288" height="384" rx="18" fill="#ffffff" fill-opacity="0.62" stroke="#2563eb" stroke-width="4" stroke-dasharray="10 6" />
+              <polygon points="55,370 275,370 295,398 35,398" fill="#60a5fa" stroke="#1e293b" stroke-width="3" />
+              <!-- 구역 이름표 -->
+              <rect x="106" y="12" width="120" height="28" rx="8" fill="#2563eb" stroke="#1e293b" stroke-width="2.5" />
+              <text x="166" y="31" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">1. 세면대</text>
+
+              <!-- 거울 -->
+              <rect x="85" y="46" width="160" height="122" rx="10" fill="#1e293b" />
+              <rect x="93" y="54" width="144" height="106" rx="6" fill="#bae6fd" />
+              <polygon points="105,68 140,68 110,122 98,122" fill="#ffffff" opacity="0.7" />
+
+              <!-- 선반 & 용품 -->
+              <rect x="75" y="182" width="180" height="12" rx="3" fill="#3b82f6" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="90" y="154" width="24" height="28" rx="3" fill="#facc15" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="95" y="136" width="5" height="18" fill="#ef4444" stroke="#1e293b" stroke-width="1.5" />
+              <rect x="104" y="138" width="5" height="16" fill="#22c55e" stroke="#1e293b" stroke-width="1.5" />
+              <rect x="200" y="150" width="22" height="32" rx="4" fill="#34d399" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="228" y="168" width="20" height="14" rx="3" fill="#f472b6" stroke="#1e293b" stroke-width="2" />
+
+              <!-- 수도꼭지 & 세면대 볼 -->
+              <rect x="158" y="204" width="14" height="28" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="158" y="198" width="28" height="11" rx="3" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.5" />
+              <polygon points="68,232 262,232 246,282 84,282" fill="#ffffff" stroke="#1e293b" stroke-width="3.5" />
+              <rect x="138" y="282" width="54" height="88" fill="#e2e8f0" stroke="#1e293b" stroke-width="3.5" />
+            </g>
+
+            <!-- [구역 2] 가운데: 블록 변기 구역 -->
+            <g class="roblox-zone" tabindex="0" role="button" aria-label="변기 구역으로 이동"
+               onclick="enterZone('toilet')" onkeydown="if(event.key==='Enter') enterZone('toilet')">
+              <rect x="336" y="100" width="288" height="308" rx="18" fill="#ffffff" fill-opacity="0.62" stroke="#7c3aed" stroke-width="4" stroke-dasharray="10 6" />
+              <polygon points="365,370 595,370 612,398 348,398" fill="#a78bfa" stroke="#1e293b" stroke-width="3" />
+              <!-- 구역 이름표 -->
+              <rect x="420" y="88" width="120" height="28" rx="8" fill="#7c3aed" stroke="#1e293b" stroke-width="2.5" />
+              <text x="480" y="107" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">2. 변기</text>
+
+              <!-- 휴지걸이 -->
+              <rect x="355" y="205" width="44" height="34" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="3" />
+              <rect x="363" y="239" width="28" height="28" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5" />
+              <line x1="363" y1="253" x2="391" y2="253" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" />
+
+              <!-- 변기 본체 -->
+              <rect x="425" y="138" width="110" height="76" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="3.5" />
+              <rect x="407" y="156" width="18" height="10" rx="3" fill="#7c3aed" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="470" y="150" width="20" height="12" rx="3" fill="#ddd6fe" stroke="#1e293b" stroke-width="2" />
+              <rect x="415" y="214" width="130" height="18" rx="6" fill="#ede9fe" stroke="#1e293b" stroke-width="3" />
+              <polygon points="424,232 536,232 520,295 440,295" fill="#ffffff" stroke="#1e293b" stroke-width="3.5" />
+              <polygon points="446,295 514,295 524,370 436,370" fill="#f1f5f9" stroke="#1e293b" stroke-width="3.5" />
+
+              <!-- 휴지통 -->
+              <polygon points="556,292 606,292 598,370 564,370" fill="#facc15" stroke="#1e293b" stroke-width="3" />
+              <rect x="550" y="282" width="62" height="12" rx="4" fill="#eab308" stroke="#1e293b" stroke-width="2.5" />
+            </g>
+
+            <!-- [구역 3] 오른쪽: 블록 샤워부스 구역 -->
+            <g class="roblox-zone" tabindex="0" role="button" aria-label="샤워부스 구역으로 이동"
+               onclick="enterZone('shower')" onkeydown="if(event.key==='Enter') enterZone('shower')">
+              <rect x="650" y="24" width="288" height="384" rx="18" fill="#ecfeff" fill-opacity="0.8" stroke="#0891b2" stroke-width="4" />
+              <polygon points="675,370 915,370 930,398 660,398" fill="#22d3ee" stroke="#1e293b" stroke-width="3" />
+              <!-- 구역 이름표 -->
+              <rect x="734" y="12" width="120" height="28" rx="8" fill="#0891b2" stroke="#1e293b" stroke-width="2.5" />
+              <text x="794" y="31" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">3. 샤워부스</text>
+
+              <polygon points="680,65 710,65 680,125 668,125" fill="#ffffff" opacity="0.75" />
+
+              <!-- 샤워기 -->
+              <rect x="792" y="54" width="12" height="165" fill="#64748b" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="792" y="50" width="58" height="12" fill="#64748b" stroke="#1e293b" stroke-width="2.5" />
+              <polygon points="826,62 874,62 882,76 818,76" fill="#94a3b8" stroke="#1e293b" stroke-width="3" />
+              <rect x="832" y="84" width="5" height="12" rx="2" fill="#0ea5e9" />
+              <rect x="848" y="88" width="5" height="14" rx="2" fill="#0ea5e9" />
+              <rect x="864" y="84" width="5" height="12" rx="2" fill="#0ea5e9" />
+
+              <!-- 온도 밸브 & 용품 선반 -->
+              <rect x="772" y="205" width="52" height="22" rx="5" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="780" y="211" width="10" height="10" rx="2" fill="#ef4444" stroke="#1e293b" stroke-width="1.5" />
+              <rect x="806" y="211" width="10" height="10" rx="2" fill="#3b82f6" stroke="#1e293b" stroke-width="1.5" />
+
+              <rect x="672" y="248" width="104" height="10" rx="3" fill="#06b6d4" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="682" y="206" width="24" height="42" rx="4" fill="#38bdf8" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="689" y="197" width="10" height="9" fill="#0284c7" stroke="#1e293b" stroke-width="2" />
+              <rect x="712" y="210" width="24" height="38" rx="4" fill="#f472b6" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="719" y="201" width="10" height="9" fill="#db2777" stroke="#1e293b" stroke-width="2" />
+              <rect x="742" y="206" width="24" height="42" rx="4" fill="#facc15" stroke="#1e293b" stroke-width="2.5" />
+              <rect x="749" y="197" width="10" height="9" fill="#ca8a04" stroke="#1e293b" stroke-width="2" />
+            </g>
+
+            <!-- =========================================================
+                 화장실 블록 맵 바닥 위에 직접 서 있는 로블록스 캐릭터 & 머리 위 말풍선
+                 ========================================================= -->
+            <g id="mapAvatarMover" transform="translate(265, 255)">
+              <!-- 캐릭터 머리 위 미니 말풍선 -->
+              <g transform="translate(-38, -42)">
+                <rect x="0" y="0" width="176" height="32" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="3" />
+                <polygon points="82,32 94,32 88,41" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+                <text id="mapBubbleText" x="88" y="21" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="900">어디로 갈까? 👆</text>
+              </g>
+
+              <!-- 발 밑 그림자 -->
+              <ellipse cx="50" cy="144" rx="34" ry="7" fill="#0f172a" opacity="0.28" />
+              <!-- 다리 -->
+              <rect x="29" y="96" width="18" height="44" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="3" />
+              <rect x="53" y="96" width="18" height="44" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="3" />
+              <!-- 왼팔 -->
+              <rect x="10" y="52" width="16" height="40" rx="5" fill="#fde047" stroke="#0f172a" stroke-width="3" />
+              <!-- 오른팔 (인사 포즈) -->
+              <g transform="rotate(-22 82 56)">
+                <rect x="74" y="48" width="16" height="40" rx="5" fill="#fde047" stroke="#0f172a" stroke-width="3" />
+              </g>
+              <!-- 몸통 (옷 색상 연동) -->
+              <rect id="mapAvatarTorso" x="27" y="50" width="46" height="46" rx="5" fill="#2563eb" stroke="#0f172a" stroke-width="3" />
+              <rect x="41" y="61" width="18" height="18" rx="3" fill="#ffffff" fill-opacity="0.25" />
+              <rect x="45" y="65" width="10" height="10" rx="1.5" fill="#facc15" transform="rotate(12 50 70)" />
+              <!-- 클래식 로블록스 머리 -->
+              <rect x="30" y="10" width="40" height="37" rx="8" fill="#fde047" stroke="#0f172a" stroke-width="3" />
+              <circle cx="43" cy="25" r="3" fill="#0f172a" />
+              <circle cx="57" cy="25" r="3" fill="#0f172a" />
+              <path d="M 41 34 Q 50 42 59 34" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />
+            </g>
+          </svg>
+
+          <!-- 하단 3개 구역 대형 터치 버튼 바 -->
+          <div class="zone-btn-grid">
+            <button type="button" onclick="enterZone('sink')" class="zone-big-btn btn-sink btn-roblox">
+              <span>🧼</span>
+              <span>1. 세면대 가기</span>
+            </button>
+            <button type="button" onclick="enterZone('toilet')" class="zone-big-btn btn-toilet btn-roblox">
+              <span>🚽</span>
+              <span>2. 변기 가기</span>
+            </button>
+            <button type="button" onclick="enterZone('shower')" class="zone-big-btn btn-shower btn-roblox">
+              <span>🚿</span>
+              <span>3. 샤워부스 가기</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. [화면 B] 선택한 구역 확대 무대 & 위생용품 카드 -->
+    <section id="zoneStageView" class="hidden animate-pop-in" style="display: flex; flex-direction: column; gap: 14px;">
+      <div class="zone-header-card">
+        <div class="zone-header-left">
+          <span id="zoneHeaderIcon" class="zone-icon-box">🧼</span>
+          <div>
+            <h2 id="zoneHeaderTitle">세면대 구역</h2>
+            <p id="zoneHeaderDesc">아래에서 사용할 위생용품 카드를 눌러보세요!</p>
+          </div>
+        </div>
+
+        <button type="button" onclick="backToMap()" class="back-map-btn btn-roblox">
+          <span>🗺️</span>
+          <span>전체 맵으로 돌아가기</span>
+        </button>
+      </div>
+
+      <!-- 중앙 시뮬레이션 무대 -->
+      <div class="sim-stage-card">
+        <div id="particleLayer" class="particle-layer"></div>
+
+        <!-- 용품 선택 전 안내 -->
+        <div id="stagePlaceholder" class="stage-placeholder">
+          <div class="big-hand animate-avatar-idle">👇</div>
+          <h3>아래 위생용품 카드를 눌러보세요!</h3>
+          <p>카드를 누르면 사용 순서와 재미있는 게임 효과가 나타나요.</p>
+        </div>
+
+        <!-- 용품 선택 후 활성화 -->
+        <div id="stageActiveContent" class="stage-active hidden">
+          <span id="activeItemZoneBadge" class="active-zone-pill">🧼 세면대 용품</span>
+
+          <div class="stage-visual-row">
+            <div id="activeItemVisual" class="active-item-box">🧼</div>
+            <!-- 무대 옆에서 함께 응원하는 미니 로블록스 캐릭터 -->
+            <div class="stage-avatar-mini animate-avatar-idle">
+              <svg viewBox="0 0 100 120" width="72" height="88" role="img" aria-label="함께 연습하는 로블록스 캐릭터">
+                <ellipse cx="50" cy="112" rx="28" ry="5" fill="#94a3b8" opacity="0.45" />
+                <rect x="33" y="76" width="15" height="33" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="2.5" />
+                <rect x="52" y="76" width="15" height="33" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="2.5" />
+                <rect x="17" y="42" width="13" height="32" rx="4" fill="#fde047" stroke="#0f172a" stroke-width="2.5" />
+                <g transform="rotate(-18 76 46)">
+                  <rect x="70" y="38" width="13" height="32" rx="4" fill="#fde047" stroke="#0f172a" stroke-width="2.5" />
+                </g>
+                <rect id="stageAvatarTorso" x="31" y="41" width="38" height="36" rx="4" fill="#2563eb" stroke="#0f172a" stroke-width="2.5" />
+                <rect x="46" y="54" width="8" height="8" rx="1" fill="#facc15" transform="rotate(12 50 58)" />
+                <rect x="34" y="10" width="32" height="29" rx="7" fill="#fde047" stroke="#0f172a" stroke-width="2.5" />
+                <circle cx="44" cy="22" r="2.4" fill="#0f172a" />
+                <circle cx="56" cy="22" r="2.4" fill="#0f172a" />
+                <path d="M 43 29 Q 50 35 57 29" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <h3 id="activeItemName" class="active-item-title">비누</h3>
+          <p id="activeItemUsage" class="active-item-usage">
+            손에 묻은 세균과 먼지를 씻어내요. 비누 거품을 내어 30초 동안 구석구석 문질러요.
+          </p>
+
+          <div id="stepSequenceBadges" class="step-badges-row"></div>
+
+          <!-- 직접 해보기 게이지 바 -->
+          <div class="gauge-panel">
+            <div class="gauge-top">
+              <span>미션 실천 게이지</span>
+              <span id="actionProgressText">0% (버튼을 눌러 직접 해보세요!)</span>
+            </div>
+            <div class="gauge-track">
+              <div id="actionProgressBar" class="gauge-fill"></div>
+            </div>
+            <div class="gauge-btn-row">
+              <button id="doActionBtn" type="button" onclick="performTouchAction()" class="do-action-btn btn-roblox">
+                <span>✨</span>
+                <span id="doActionBtnLabel">직접 해보기 (터치!)</span>
+              </button>
+              <button type="button" onclick="replayItemSpeech()" class="item-tts-btn btn-roblox">
+                🔊 설명 듣기
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 구역 내 위생용품 카드 목록 -->
+      <div>
+        <h3 class="items-section-title">🧰 사용할 위생용품을 선택하세요</h3>
+        <div id="zoneItemsGrid" class="items-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. [화면 C] 5단계 퀘스트 클리어 축하 트로피 화면 -->
+    <section id="missionCompleteView" class="hidden animate-pop-in">
+      <div class="complete-card">
+        <span class="clear-pill">🏆 ROBLOX OBBY CLEAR!</span>
+        <div class="trophy-box animate-avatar-idle">🏆</div>
+        <div class="stars-big">⭐⭐⭐⭐⭐</div>
+        <h2>대단해요! 5가지 퀘스트를 모두 클리어했어요! 🎉</h2>
+        <p class="complete-desc">
+          세면대, 변기, 샤워부스의 위생용품을 상황과 순서에 맞게 척척 잘 사용했어요!
+        </p>
+        <div id="clearRecordLine" class="eval-box"></div>
+        <div class="complete-btns">
+          <button type="button" onclick="restartQuests()" class="restart-btn btn-roblox">
+            🔄 퀘스트 처음부터 다시하기
+          </button>
+          <button type="button" onclick="switchMode('explore')" class="to-explore-btn btn-roblox">
+            🔍 자유 탐색 모드로 가기
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const ZONES = {
+      sink: {
+        id: 'sink',
+        name: '세면대',
+        icon: '🧼',
+        avatarX: 115,
+        desc: '손 씻기, 얼굴 세안, 양치하기를 하는 곳이에요.',
+        items: [
+          {
+            id: 'soap',
+            name: '비누',
+            emoji: '🧼',
+            shortDesc: '손 씻기용 위생용품',
+            usage: '손에 묻은 세균과 먼지를 씻어내요. 비누 거품을 내어 30초 동안 구석구석 문질러요.',
+            steps: ['물 적시기', '비누 거품 30초', '물로 헹구기', '수건 닦기'],
+            effect: 'bubble',
+            actionLabel: '비누 거품 내기!'
+          },
+          {
+            id: 'foam',
+            name: '폼클렌징',
+            emoji: '🫧',
+            shortDesc: '얼굴 세안용 위생용품',
+            usage: '얼굴을 깨끗하게 씻는 세안제예요. 손에서 거품을 낸 뒤 눈을 감고 얼굴을 부드럽게 닦아요.',
+            steps: ['손 씻기', '폼클렌징 거품 세수', '미지근한 물 헹구기', '수건 톡톡'],
+            effect: 'bubble',
+            actionLabel: '얼굴 거품 세수하기!'
+          },
+          {
+            id: 'brush_paste',
+            name: '칫솔 & 치약',
+            emoji: '🪥',
+            shortDesc: '양치하기용 위생용품',
+            usage: '치아를 깨끗이 닦아요. 칫솔에 완두콩 크기로 치약을 짜서 3분 동안 구석구석 닦아요.',
+            steps: ['완두콩 크기 치약 짜기', '3분 구석구석 닦기', '물로 헹구기', '칫솔 정리'],
+            effect: 'sparkle',
+            actionLabel: '치카치카 양치하기!'
+          }
+        ]
+      },
+      toilet: {
+        id: 'toilet',
+        name: '변기',
+        icon: '🚽',
+        avatarX: 430,
+        desc: '용변을 본 뒤 깨끗하게 뒷처리하는 곳이에요.',
+        items: [
+          {
+            id: 'tissue',
+            name: '휴지',
+            emoji: '🧻',
+            shortDesc: '용변 후 앞에서 뒤로 깨끗이 닦기',
+            usage: '용변 후 휴지를 적당량 뜯어 앞에서 뒤쪽 방향으로 깨끗하게 닦아요.',
+            steps: ['적당량 뜯기', '앞에서 뒤로 닦기', '변기에 넣기'],
+            effect: 'sparkle',
+            actionLabel: '휴지로 깨끗이 닦기!'
+          },
+          {
+            id: 'trashcan',
+            name: '휴지통',
+            emoji: '🗑️',
+            shortDesc: '물에 녹지 않는 물티슈·쓰레기 버리기',
+            usage: '변기가 막히지 않도록 물에 녹지 않는 물티슈나 쓰레기는 꼭 휴지통에 버려요.',
+            steps: ['쓰레기 구분하기', '휴지통에 버리기'],
+            effect: 'sparkle',
+            actionLabel: '물티슈 휴지통에 버리기!'
+          },
+          {
+            id: 'flush',
+            name: '변기통 물내리기',
+            emoji: '🌊',
+            shortDesc: '옷 정리 후 뚜껑 닫고 물 내림 버튼 누르기',
+            usage: '속옷과 바지를 바르게 입은 뒤 변기 뚜껑을 닫고 물 내림 버튼을 눌러 물을 내려요.',
+            steps: ['옷 바르게 입기', '변기 뚜껑 닫기', '물 내림 버튼 누르기'],
+            effect: 'water',
+            actionLabel: '변기 물 내리기!'
+          }
+        ]
+      },
+      shower: {
+        id: 'shower',
+        name: '샤워부스',
+        icon: '🚿',
+        avatarX: 745,
+        desc: '따뜻한 물로 머리를 감고 온몸을 샤워하는 곳이에요.',
+        items: [
+          {
+            id: 'showerhead',
+            name: '샤워기',
+            emoji: '🚿',
+            shortDesc: '손등으로 물 온도 확인하고 적시기',
+            usage: '손등으로 따뜻한 물 온도를 먼저 확인하고 머리와 온몸에 물을 적셔요.',
+            steps: ['손등 물 온도 확인', '머리와 몸 적시기', '거품 깨끗이 헹구기'],
+            effect: 'water',
+            actionLabel: '따뜻한 물 틀기!'
+          },
+          {
+            id: 'shampoo',
+            name: '샴푸',
+            emoji: '🧴',
+            shortDesc: '손가락 끝 지문으로 두피 마사지하며 감기',
+            usage: '손톱이 아닌 손가락 끝 지문으로 두피를 부드럽게 마사지하며 머리를 감아요.',
+            steps: ['머리카락 적시기', '손가락 끝 두피 마사지', '거품 깨끗이 헹구기'],
+            effect: 'bubble',
+            actionLabel: '샴푸 거품 내어 감기!'
+          },
+          {
+            id: 'conditioner',
+            name: '린스',
+            emoji: '💧',
+            shortDesc: '샴푸 후 머리카락 끝에 발라 부드럽게 하기',
+            usage: '샴푸 후 머리카락 끝부분에 바르고 잠시 뒤 미끌거리지 않게 물로 깨끗이 헹궈요.',
+            steps: ['머리카락 끝에 바르기', '잠시 기다리기', '물로 깨끗이 헹구기'],
+            effect: 'sparkle',
+            actionLabel: '머리카락에 린스 바르기!'
+          },
+          {
+            id: 'bodywash',
+            name: '바디워시',
+            emoji: '🧽',
+            shortDesc: '샤워타월에 거품을 내어 온몸 닦기',
+            usage: '샤워타월에 바디워시 거품을 내어 목, 팔, 배, 다리, 발까지 구석구석 닦아요.',
+            steps: ['샤워타월 거품 내기', '온몸 구석구석 닦기', '물로 거품 헹구기'],
+            effect: 'bubble',
+            actionLabel: '온몸 거품 샤워하기!'
+          }
+        ]
+      }
+    };
+
+    const QUESTS = [
+      {
+        id: 1,
+        title: '퀘스트 1: 바깥놀이 후 손 씻기',
+        question: '바깥놀이를 하고 돌아왔어요! 손에 묻은 먼지를 씻으려면 먼저 [세면대]를 찾은 뒤 [비누]를 눌러보세요!',
+        steps: [
+          { zone: 'sink', item: 'soap', prompt: '세면대에 잘 왔어요! 이제 [비누] 카드를 누르고 직접 해보기를 터치해요!' }
+        ],
+        wrongZoneHint: '손을 씻으려면 왼쪽에 있는 [세면대]로 가야 해요!'
+      },
+      {
+        id: 2,
+        title: '퀘스트 2: 점심 급식 후 양치',
+        question: '점심 급식을 맛있게 먹었어요! 치아를 닦으려면 [세면대]로 가서 [칫솔 & 치약]을 선택해 보세요!',
+        steps: [
+          { zone: 'sink', item: 'brush_paste', prompt: '세면대에 도착했어요! [칫솔 & 치약] 카드를 누르고 직접 해보기를 터치해요!' }
+        ],
+        wrongZoneHint: '양치를 하려면 왼쪽 [세면대] 구역으로 가야 해요!'
+      },
+      {
+        id: 3,
+        title: '퀘스트 3: 화장실 용변 후 뒷처리',
+        question: '화장실에서 볼일을 다 보았어요! [변기]에서 순서대로 [휴지] → [변기통 물내리기]를 한 뒤, [세면대]에서 [비누]로 손을 씻어보세요!',
+        steps: [
+          { zone: 'toilet', item: 'tissue', prompt: '변기에 잘 왔어요! 먼저 [휴지] 카드를 누르고 직접 해보기를 터치해요!' },
+          { zone: 'toilet', item: 'flush', prompt: '좋아요! 이제 [변기통 물내리기]를 누르고 직접 해보기를 터치해요!' },
+          { zone: 'sink', item: 'soap', prompt: '물까지 잘 내렸어요! [전체 맵]으로 나가 [세면대]에서 [비누]로 손을 씻어요!' }
+        ],
+        wrongZoneHint: '볼일을 본 뒤에는 먼저 가운데 [변기] 구역으로 가야 해요!'
+      },
+      {
+        id: 4,
+        title: '퀘스트 4: 체육 후 머리 감기와 샤워',
+        question: '체육 시간에 땀을 흠뻑 흘렸어요! [샤워부스]를 찾은 뒤 [샴푸]로 머리를 감고 [바디워시]로 몸을 씻어보세요!',
+        steps: [
+          { zone: 'shower', item: 'shampoo', prompt: '샤워부스에 잘 왔어요! 먼저 [샴푸]를 누르고 직접 해보기를 터치해요!' },
+          { zone: 'shower', item: 'bodywash', prompt: '머리 감기 성공! 이제 [바디워시]를 누르고 직접 해보기를 터치해요!' }
+        ],
+        wrongZoneHint: '머리를 감고 샤워하려면 오른쪽 [샤워부스] 구역을 눌러야 해요!'
+      },
+      {
+        id: 5,
+        title: '퀘스트 5: 외출 후 얼굴 세수',
+        question: '외출 후 얼굴에 먼지가 묻었어요! [세면대]로 가서 얼굴 세안용 [폼클렌징]을 찾아 눌러보세요!',
+        steps: [
+          { zone: 'sink', item: 'foam', prompt: '세면대에 도착했어요! 얼굴을 씻는 [폼클렌징]을 누르고 직접 해보기를 터치해요!' }
+        ],
+        wrongZoneHint: '얼굴 세수를 하려면 왼쪽 [세면대] 구역으로 가야 해요!'
+      }
+    ];
+
+    let currentMode = 'explore'; // 'explore' | 'mission'
+    let ttsEnabled = true;
+    let currentZoneId = null;
+    let currentItemId = null;
+    let actionGauge = 0;
+    let itemStepCompleted = false;
+    let lastAvatarSpeech = '안녕! 나는 로블록스 탐험대야. 옷 색깔을 고르고 세면대, 변기, 샤워부스를 눌러 같이 위생 연습을 해보자!';
+
+    let currentQuestIdx = 0;
+    let currentSubStepIdx = 0;
+    let clearedQuestIds = new Set();
+    let wrongAttemptCount = 0;
+    let audioCtx = null;
+
+    window.onload = function () {
+      renderQuestCoinsRow();
+      updateHudStars();
+    };
+
+    function playGameSound(type) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const notes = type === 'clear'
+          ? [523.25, 659.25, 783.99, 1046.50]
+          : type === 'step'
+            ? [587.33, 880.00]
+            : [440.00, 523.25];
+
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.1);
+          gain.gain.setValueAtTime(0.001, now + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.1 + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.1);
+          osc.stop(now + i * 0.1 + 0.42);
+        });
+      } catch (e) {}
+    }
+
+    function setAvatarMessage(text, badgeText, speakNow, isHint) {
+      lastAvatarSpeech = text;
+      document.getElementById('avatarSpeechText').textContent = text;
+      const badge = document.getElementById('speechBadge');
+      badge.textContent = badgeText || '탐험대 아바타';
+      badge.className = isHint ? 'badge-who hint' : 'badge-who';
+      triggerAvatarJump();
+
+      if (speakNow) {
+        speak(text);
+      }
+    }
+
+    function speak(text) {
+      if (!ttsEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = 0.94;
+      utter.pitch = 1.08;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function replayAvatarSpeech() {
+      triggerAvatarJump();
+      speak(lastAvatarSpeech);
+    }
+
+    function triggerAvatarJump() {
+      const box = document.getElementById('avatarBox');
+      box.classList.remove('animate-avatar-jump');
+      void box.offsetWidth;
+      box.classList.add('animate-avatar-jump');
+    }
+
+    /**
+     * 옷 색깔 변경 (상단 초상화 + 맵 위 아바타 + 무대 아바타 동시 변경)
+     */
+    function changeAvatarColor(hexColor, colorName, btnId) {
+      document.getElementById('avatarTorso').setAttribute('fill', hexColor);
+      document.getElementById('mapAvatarTorso').setAttribute('fill', hexColor);
+      document.getElementById('stageAvatarTorso').setAttribute('fill', hexColor);
+
+      ['shirtBlue', 'shirtGreen', 'shirtPink', 'shirtYellow'].forEach(id => {
+        document.getElementById(id).classList.toggle('selected', id === btnId);
+      });
+
+      document.getElementById('mapBubbleText').textContent = `${colorName}색 옷 멋지다! ✨`;
+      playGameSound('pop');
+      triggerAvatarJump();
+      speak(`${colorName}색 탐험대 옷으로 갈아입었어요!`);
+    }
+
+    function toggleTts() {
+      ttsEnabled = !ttsEnabled;
+      const btn = document.getElementById('ttsToggleBtn');
+      const icon = document.getElementById('ttsIcon');
+      const label = document.getElementById('ttsStatusLabel');
+
+      if (ttsEnabled) {
+        btn.className = 'tts-btn btn-roblox';
+        icon.textContent = '🔊';
+        label.textContent = '자동 음성: 켜짐';
+        speak('자동 음성 안내가 켜졌습니다.');
+      } else {
+        btn.className = 'tts-btn off btn-roblox';
+        icon.textContent = '🔇';
+        label.textContent = '자동 음성: 꺼짐';
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      const exploreBtn = document.getElementById('modeExploreBtn');
+      const missionBtn = document.getElementById('modeMissionBtn');
+      const questBar = document.getElementById('questProgressBar');
+      const hintBadge = document.getElementById('questStepHint');
+
+      if (mode === 'explore') {
+        exploreBtn.className = 'mode-tab active-explore';
+        missionBtn.className = 'mode-tab inactive';
+        questBar.classList.add('hidden');
+        hintBadge.classList.add('hidden');
+        document.getElementById('mapTitle').textContent = '🗺️ 화장실 블록 맵 — 로블록스 캐릭터와 이동할 구역을 클릭하세요!';
+        document.getElementById('mapBubbleText').textContent = '어디로 갈까? 👆';
+        resetToMap();
+        setAvatarMessage('자유 탐색 모드야! 세면대, 변기, 샤워부스 중 가고 싶은 곳을 마음대로 눌러봐!', '🔍 자유 탐색', true, false);
+      } else {
+        missionBtn.className = 'mode-tab active-mission';
+        exploreBtn.className = 'mode-tab inactive';
+        questBar.classList.remove('hidden');
+        hintBadge.classList.remove('hidden');
+        document.getElementById('mapTitle').textContent = '🎯 퀘스트 미션 — 알맞은 구역을 찾아 이동하세요!';
+        startQuest(currentQuestIdx);
+      }
+    }
+
+    function resetToMap() {
+      currentZoneId = null;
+      currentItemId = null;
+      itemStepCompleted = false;
+      document.getElementById('mapAvatarMover').setAttribute('transform', 'translate(265, 255)');
+      document.getElementById('zoneStageView').classList.add('hidden');
+      document.getElementById('missionCompleteView').classList.add('hidden');
+      document.getElementById('bathroomMapView').classList.remove('hidden');
+    }
+
+    function backToMap() {
+      resetToMap();
+      if (currentMode === 'mission') {
+        const quest = QUESTS[currentQuestIdx];
+        const step = quest.steps[currentSubStepIdx];
+        const targetZoneName = ZONES[step.zone].name;
+        document.getElementById('questStepHint').textContent = `다음 이동 장소: [${targetZoneName}] 구역`;
+        document.getElementById('mapBubbleText').textContent = `${targetZoneName} 구역으로 가자!`;
+        setAvatarMessage(`전체 맵으로 나왔어! 이제 [${targetZoneName}] 구역을 찾아 눌러보자!`, quest.title, true, false);
+      } else {
+        document.getElementById('mapBubbleText').textContent = '다른 구역도 볼까?';
+        setAvatarMessage('전체 화장실 맵으로 돌아왔어! 다른 구역도 탐험해 볼까?', '🔍 자유 탐색', false, false);
+      }
+    }
+
+    /**
+     * 구역 클릭 시 맵 위 캐릭터가 해당 구역 앞으로 걸어간 뒤 확대 화면으로 진입
+     */
+    function enterZone(zoneId) {
+      const zone = ZONES[zoneId];
+      if (!zone) return;
+
+      // 맵 위 아바타를 해당 구역 위치로 이동
+      document.getElementById('mapAvatarMover').setAttribute('transform', `translate(${zone.avatarX}, 255)`);
+      document.getElementById('mapBubbleText').textContent = `${zone.name} 구역 도착!`;
+
+      // 퀘스트 미션 모드일 때 목표 구역 검증
+      if (currentMode === 'mission') {
+        const quest = QUESTS[currentQuestIdx];
+        const currentStep = quest.steps[currentSubStepIdx];
+
+        if (zoneId !== currentStep.zone) {
+          wrongAttemptCount++;
+          playGameSound('pop');
+          const msg = `여기는 '${zone.name}' 구역이야! ${quest.wrongZoneHint}`;
+          setAvatarMessage(msg, '💡 힌트 말풍선', true, true);
+          return;
+        }
+      }
+
+      // 0.35초간 캐릭터 이동 모습을 보여준 뒤 구역 화면 전환
+      setTimeout(() => {
+        currentZoneId = zoneId;
+        currentItemId = null;
+        actionGauge = 0;
+        itemStepCompleted = false;
+
+        document.getElementById('bathroomMapView').classList.add('hidden');
+        document.getElementById('missionCompleteView').classList.add('hidden');
+        document.getElementById('zoneStageView').classList.remove('hidden');
+
+        document.getElementById('zoneHeaderIcon').textContent = zone.icon;
+        document.getElementById('zoneHeaderTitle').textContent = `${zone.name} 구역`;
+        document.getElementById('zoneHeaderDesc').textContent = zone.desc;
+
+        document.getElementById('stagePlaceholder').classList.remove('hidden');
+        document.getElementById('stageActiveContent').classList.add('hidden');
+
+        renderZoneItemCards(zone);
+
+        if (currentMode === 'mission') {
+          const quest = QUESTS[currentQuestIdx];
+          const currentStep = quest.steps[currentSubStepIdx];
+          playGameSound('step');
+          document.getElementById('questStepHint').textContent = '아래에서 알맞은 위생용품을 선택하세요!';
+          setAvatarMessage(currentStep.prompt, quest.title, true, false);
+        } else {
+          playGameSound('pop');
+          setAvatarMessage(`${zone.name} 구역에 도착했어! 아래에서 사용할 위생용품 카드를 눌러봐!`, `${zone.icon} ${zone.name}`, true, false);
+        }
+      }, 320);
+    }
+
+    function renderZoneItemCards(zone) {
+      const grid = document.getElementById('zoneItemsGrid');
+      grid.innerHTML = '';
+      grid.className = zone.items.length === 4 ? 'items-grid cols-4' : 'items-grid';
+
+      zone.items.forEach((item) => {
+        const isActive = currentItemId === item.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectItem(item.id);
+        btn.className = `item-card-btn btn-roblox${isActive ? ' active' : ''}`;
+
+        btn.innerHTML = `
+          <div class="item-emoji-wrap">${item.emoji}</div>
+          <h4>${item.name}</h4>
+          <p>${item.shortDesc}</p>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectItem(itemId) {
+      const zone = ZONES[currentZoneId];
+      if (!zone) return;
+      const item = zone.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      // 퀘스트 미션 모드일 때 정답 용품 확인
+      if (currentMode === 'mission') {
+        const quest = QUESTS[currentQuestIdx];
+        const expectedStep = quest.steps[currentSubStepIdx];
+
+        if (itemId !== expectedStep.item) {
+          wrongAttemptCount++;
+          playGameSound('pop');
+          const hintMsg = `이것은 '${item.name}'(${item.shortDesc})이야! 지금은 다른 용품이 필요해. 다시 한번 골라볼까?`;
+          setAvatarMessage(hintMsg, '💡 힌트 말풍선', true, true);
+          return;
+        }
+      }
+
+      currentItemId = itemId;
+      actionGauge = 0;
+      itemStepCompleted = false;
+
+      document.getElementById('stagePlaceholder').classList.add('hidden');
+      document.getElementById('stageActiveContent').classList.remove('hidden');
+
+      document.getElementById('activeItemZoneBadge').textContent = `${zone.icon} ${zone.name} 용품`;
+      document.getElementById('activeItemVisual').textContent = item.emoji;
+      document.getElementById('activeItemName').textContent = item.name;
+      document.getElementById('activeItemUsage').textContent = item.usage;
+
+      const actionBtn = document.getElementById('doActionBtn');
+      actionBtn.disabled = false;
+      document.getElementById('doActionBtnLabel').textContent = item.actionLabel;
+
+      const badgesWrap = document.getElementById('stepSequenceBadges');
+      badgesWrap.innerHTML = '';
+      item.steps.forEach((stepLabel, idx) => {
+        const badge = document.createElement('span');
+        badge.className = 'step-pill';
+        badge.textContent = `${idx + 1}. ${stepLabel}`;
+        badgesWrap.appendChild(badge);
+
+        if (idx < item.steps.length - 1) {
+          const arrow = document.createElement('span');
+          arrow.className = 'step-arrow';
+          arrow.textContent = '→';
+          badgesWrap.appendChild(arrow);
+        }
+      });
+
+      updateGaugeUI(false);
+      renderZoneItemCards(zone);
+      spawnParticles(item.effect, item.emoji);
+
+      if (currentMode === 'mission') {
+        playGameSound('step');
+        document.getElementById('questStepHint').textContent = '이제 [직접 해보기] 버튼을 2번 눌러 실천해요!';
+        setAvatarMessage(
+          `정답이야! '${item.name}'을(를) 잘 골랐어! 이제 아래 [${item.actionLabel}] 버튼을 2번 눌러 직접 해보자!`,
+          QUESTS[currentQuestIdx].title,
+          true,
+          false
+        );
+      } else {
+        setAvatarMessage(`${item.name}! ${item.usage}`, `${item.emoji} ${item.name}`, true, false);
+      }
+    }
+
+    /**
+     * '직접 해보기 (터치!)' 버튼 액션 (0% -> 50% -> 100%)
+     * 퀘스트 모드에서는 100% 달성 시 다음 단계 또는 별 코인 획득으로 연결!
+     */
+    function performTouchAction() {
+      const zone = ZONES[currentZoneId];
+      if (!zone || !currentItemId || itemStepCompleted) return;
+      const item = zone.items.find((i) => i.id === currentItemId);
+      if (!item) return;
+
+      actionGauge = Math.min(100, actionGauge + 50);
+      spawnParticles(item.effect, item.emoji);
+
+      const visual = document.getElementById('activeItemVisual');
+      visual.classList.add('pop-scale');
+      setTimeout(() => visual.classList.remove('pop-scale'), 200);
+
+      if (actionGauge >= 100) {
+        itemStepCompleted = true;
+        updateGaugeUI(true);
+        document.getElementById('doActionBtn').disabled = true;
+        playGameSound('clear');
+        spawnParticles('sparkle', '⭐');
+
+        if (currentMode === 'mission') {
+          advanceQuestStep(item);
+        } else {
+          setAvatarMessage(`와아, 최고야! '${item.name}' 이용 순서를 100% 완수했어!`, '⭐ 참 잘했어요!', true, false);
+        }
+      } else {
+        updateGaugeUI(false);
+        playGameSound('step');
+        setAvatarMessage(`좋아! '${item.name}' 버튼을 한 번 더 눌러서 100% 마무리해 보자!`, '👍 50% 달성!', true, false);
+      }
+    }
+
+    function updateGaugeUI(isComplete) {
+      const bar = document.getElementById('actionProgressBar');
+      const text = document.getElementById('actionProgressText');
+      const btnLabel = document.getElementById('doActionBtnLabel');
+
+      bar.style.width = `${actionGauge}%`;
+      if (isComplete) {
+        text.textContent = '100% 완료! 참 잘했어요! ⭐';
+        text.style.color = '#047857';
+        btnLabel.textContent = '이용 순서 완수! ⭐';
+      } else if (actionGauge > 0) {
+        text.textContent = '50% 진행 중! 한 번 더 터치해요!';
+        text.style.color = '#1d4ed8';
+      } else {
+        text.textContent = '0% (버튼을 눌러 직접 해보세요!)';
+        text.style.color = '#475569';
+      }
+    }
+
+    function replayItemSpeech() {
+      const zone = ZONES[currentZoneId];
+      if (!zone || !currentItemId) return;
+      const item = zone.items.find((i) => i.id === currentItemId);
+      if (item) {
+        spawnParticles(item.effect, item.emoji);
+        speak(`${item.name}. ${item.usage}`);
+      }
+    }
+
+    function spawnParticles(effectType, fallbackEmoji) {
+      const layer = document.getElementById('particleLayer');
+      if (!layer) return;
+
+      const symbols = effectType === 'bubble'
+        ? ['🫧', '⚪', '✨', '🫧']
+        : effectType === 'water'
+          ? ['💧', '💦', '💧', '🌊']
+          : ['✨', '⭐', '🌟', fallbackEmoji];
+
+      const animClass = effectType === 'bubble'
+        ? 'particle-bubble'
+        : effectType === 'water'
+          ? 'particle-water'
+          : 'particle-sparkle';
+
+      for (let i = 0; i < 10; i++) {
+        const el = document.createElement('span');
+        el.textContent = symbols[i % symbols.length];
+        el.className = animClass;
+        el.style.fontSize = '1.8rem';
+        el.style.left = `${12 + Math.random() * 76}%`;
+        el.style.top = effectType === 'water' ? `${8 + Math.random() * 25}%` : `${48 + Math.random() * 32}%`;
+        el.style.animationDelay = `${Math.random() * 0.3}s`;
+        layer.appendChild(el);
+
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 1700);
+      }
+    }
+
+    function startQuest(questIdx) {
+      currentQuestIdx = questIdx;
+      currentSubStepIdx = 0;
+      resetToMap();
+      updateQuestHud();
+
+      const quest = QUESTS[currentQuestIdx];
+      const firstZoneName = ZONES[quest.steps[0].zone].name;
+      document.getElementById('questStepHint').textContent = `먼저 [${firstZoneName}] 구역을 찾아 클릭하세요!`;
+      document.getElementById('mapBubbleText').textContent = `${firstZoneName} 구역은 어디일까?`;
+      setAvatarMessage(quest.question, quest.title, true, false);
+    }
+
+    function advanceQuestStep(selectedItem) {
+      const quest = QUESTS[currentQuestIdx];
+      currentSubStepIdx++;
+
+      if (currentSubStepIdx < quest.steps.length) {
+        const nextStep = quest.steps[currentSubStepIdx];
+        updateQuestHud();
+
+        if (nextStep.zone !== currentZoneId) {
+          const nextZoneName = ZONES[nextStep.zone].name;
+          document.getElementById('questStepHint').textContent = `[전체 맵]으로 가서 [${nextZoneName}]을 누르세요!`;
+          setAvatarMessage(
+            `잘했어! '${selectedItem.name}' 완료! 이제 오른쪽 위 [전체 맵으로 돌아가기]를 눌러 [${nextZoneName}]에서 손을 씻자!`,
+            quest.title,
+            true,
+            false
+          );
+        } else {
+          document.getElementById('questStepHint').textContent = '같은 구역에서 다음 용품을 골라보세요!';
+          setAvatarMessage(
+            `멋져! '${selectedItem.name}' 완료! ${nextStep.prompt}`,
+            quest.title,
+            true,
+            false
+          );
+        }
+        return;
+      }
+
+      // 퀘스트 1개 클리어 및 별 코인 획득!
+      clearedQuestIds.add(quest.id);
+      updateQuestHud();
+      updateHudStars();
+
+      const isFinal = currentQuestIdx >= QUESTS.length - 1;
+      if (isFinal) {
+        setAvatarMessage(
+          `우와! '${selectedItem.name}'까지 완벽해! 5가지 퀘스트를 모두 클리어하고 별 코인 5개를 다 모았어!`,
+          '🏆 ALL CLEAR!',
+          true,
+          false
+        );
+        setTimeout(() => {
+          document.getElementById('bathroomMapView').classList.add('hidden');
+          document.getElementById('zoneStageView').classList.add('hidden');
+          document.getElementById('questProgressBar').classList.add('hidden');
+          document.getElementById('questStepHint').classList.add('hidden');
+          document.getElementById('clearRecordLine').textContent = buildClearRecordText();
+          document.getElementById('missionCompleteView').classList.remove('hidden');
+        }, 2200);
+      } else {
+        setAvatarMessage(
+          `퀘스트 ${quest.id} 성공! 별 코인을 얻었어! 잠시 후 다음 퀘스트로 이동할게!`,
+          `⭐ 퀘스트 ${quest.id} 클리어!`,
+          true,
+          false
+        );
+        setTimeout(() => {
+          startQuest(currentQuestIdx + 1);
+        }, 2500);
+      }
+    }
+
+    function buildClearRecordText() {
+      const coins = clearedQuestIds.size;
+      let level;
+      if (coins < QUESTS.length) {
+        level = '학습목표 미도달';
+      } else if (wrongAttemptCount === 0) {
+        level = '상 (도움 없이 스스로 완수)';
+      } else if (wrongAttemptCount <= 2) {
+        level = '중 (언어적 힌트 1~2회 후 수행)';
+      } else {
+        level = '하 (시각 단서·교사 안내가 더 필요)';
+      }
+      return `수행 결과: 별 코인 ${coins} / ${QUESTS.length} · 힌트 도움 ${wrongAttemptCount}회 → 평가 참고 수준: ${level}`;
+    }
+
+    function updateHudStars() {
+      document.getElementById('hudCoinCount').textContent = clearedQuestIds.size;
+      const mini = QUESTS.map(q => clearedQuestIds.has(q.id) ? '⭐' : '☆').join('');
+      document.getElementById('hudMiniStars').textContent = mini;
+    }
+
+    function updateQuestHud() {
+      const quest = QUESTS[currentQuestIdx];
+      updateHudStars();
+      document.getElementById('questStageBadge').textContent = `퀘스트 ${quest.id} / ${QUESTS.length}`;
+
+      const stepLabels = quest.steps.map(s => `${ZONES[s.zone].name}(${ZONES[s.zone].items.find(i => i.id === s.item).name})`);
+      document.getElementById('questChecklistText').textContent = `목표: ${stepLabels.join(' → ')}`;
+
+      renderQuestCoinsRow();
+    }
+
+    function renderQuestCoinsRow() {
+      const row = document.getElementById('questCoinsRow');
+      if (!row) return;
+      row.innerHTML = '';
+
+      QUESTS.forEach(q => {
+        const done = clearedQuestIds.has(q.id);
+        const span = document.createElement('span');
+        span.textContent = done ? '⭐' : '☆';
+        span.style.color = done ? '#facc15' : '#64748b';
+        row.appendChild(span);
+      });
+    }
+
+    function restartQuests() {
+      clearedQuestIds.clear();
+      currentQuestIdx = 0;
+      currentSubStepIdx = 0;
+      wrongAttemptCount = 0;
+      updateHudStars();
+      document.getElementById('missionCompleteView').classList.add('hidden');
+      document.getElementById('questProgressBar').classList.remove('hidden');
+      document.getElementById('questStepHint').classList.remove('hidden');
+      startQuest(0);
+    }
+  </script>
+</body>
+</html>
