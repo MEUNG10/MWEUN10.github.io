@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>차근차근 화장실 | 위생용품 연습</title>
+  <meta name="description" content="한마디씩 천천히. 화장실 공간별 위생용품을 고르고 이용 순서를 연습해요.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2362452f'/%3E%3Ctext y='44' x='10' font-size='36'%3E🧼%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --cream: #f8f5ef;
+      --paper: #fffdfa;
+      --brown: #62452f;
+      --deep: #352b24;
+      --muted: #807369;
+      --line: #e6ded3;
+      --sage: #64735b;
+      --gold: #b68b57;
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--cream);
+      color: var(--deep);
+      font-family: Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+    .skip-link {
+      position: absolute; left: -999px; top: 8px;
+    }
+    .skip-link:focus { left: 12px; background: #fff; padding: 8px 12px; z-index: 9; }
+
+    .app-shell { max-width: 1200px; margin: auto; padding: 0 56px; }
+    .site-header {
+      height: 114px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 13px;
+      font-size: 20px; letter-spacing: -0.7px; color: inherit; text-decoration: none;
+      background: none; border: 0; padding: 0;
+    }
+    .brand strong { font-weight: 800; }
+    .brand small {
+      display: block; color: var(--muted); font-size: 11px;
+      letter-spacing: 1.5px; margin-top: 0;
+    }
+    .brand-mark {
+      width: 47px; height: 47px; border-radius: 15px;
+      background: var(--brown); color: #fff5e8;
+      display: grid; place-items: center; flex: 0 0 auto;
+    }
+    .header-meta {
+      display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px;
+    }
+    .coin-pill, .ghost-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 40px; padding: 0 14px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--paper); color: var(--brown);
+      font-size: 13px; font-weight: 700;
+    }
+    .ghost-btn:hover { background: #f1ebe3; }
+
+    .welcome-main { margin: 42px auto 70px; }
+    .welcome-intro { text-align: center; }
+    .kicker {
+      font-size: 12px; letter-spacing: 2.4px; color: #947954; font-weight: 700;
+    }
+    .welcome-intro h1 {
+      font-size: 46px; letter-spacing: -1.8px; line-height: 1.25;
+      margin: 14px 0 12px; font-weight: 800;
+    }
+    .welcome-intro h1 em {
+      font-style: normal; color: var(--brown);
+      border-bottom: 8px solid #eadcc8;
+    }
+    .lede {
+      color: var(--muted); font-size: 17px; line-height: 1.85; margin: 0 auto;
+    }
+    .welcome-grid {
+      display: grid; grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px; margin: 36px auto 0; align-items: start;
+    }
+    .welcome-card {
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 34px 36px 28px;
+      box-shadow: 0 8px 26px #73533206;
+    }
+    .eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #947954; display: block;
+    }
+    .welcome-card h2 { font-size: 24px; letter-spacing: -1px; margin: 9px 0 8px; }
+    .welcome-description { color: var(--muted); font-size: 15px; line-height: 1.9; margin: 0 0 22px; }
+    .modes { display: flex; flex-direction: column; gap: 10px; }
+    .mode-option {
+      display: flex; gap: 13px; align-items: center; text-align: left;
+      min-height: 78px; width: 100%;
+      background: #f8f5ef; border: 1px solid var(--line); color: var(--brown);
+      border-radius: 12px; padding: 13px 16px;
+    }
+    .mode-option.selected { border: 2px solid #866641; background: #f1e8d9; padding: 12px 15px; }
+    .mode-option strong { display: block; font-size: 16px; }
+    .mode-option small { display: block; font-size: 12px; color: #7e6b58; margin-top: 3px; }
+    .mode-icon {
+      width: 42px; height: 42px; border-radius: 12px; background: #fff;
+      border: 1px solid var(--line); display: grid; place-items: center; font-size: 20px; flex: 0 0 auto;
+    }
+    .start-button {
+      width: 100%; margin-top: 16px; min-height: 52px; border-radius: 12px;
+      border: 1px solid transparent; background: var(--brown); color: #fff9ef;
+      font-weight: 650; font-size: 16px;
+      display: flex; align-items: center; justify-content: space-between; padding: 12px 20px;
+    }
+    .start-button:hover { background: #51392a; }
+    .local-note { color: var(--muted); font-size: 12px; line-height: 1.8; text-align: center; margin: 16px 0 0; }
+    .facts { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+    .fact {
+      flex: 1; min-width: 120px; background: #f5f0e7; border-radius: 14px; padding: 12px 14px;
+    }
+    .fact b { display: block; font-size: 14px; margin-bottom: 3px; }
+    .fact span { color: var(--muted); font-size: 12px; }
+
+    .welcome-aside { padding-top: 8px; }
+    .seal {
+      height: 250px; border-radius: 24px; position: relative; overflow: hidden;
+      background: radial-gradient(ellipse at 50% 55%, #e9dfcd 0, #f1eade 50%, #f8f5ef 80%);
+      border: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    }
+    .seal .label {
+      position: absolute; top: 12px; letter-spacing: 3px; font-size: 10px; color: #9b8666;
+    }
+    .seal .big { font-size: 64px; line-height: 1; }
+    .seal p { margin: 0; color: var(--brown); font-weight: 700; letter-spacing: -0.4px; }
+    .aside-note {
+      margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.7; text-align: center;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line); padding: 24px 0 30px;
+      display: flex; justify-content: space-between; color: #92877b; font-size: 11px;
+    }
+
+    /* 연습 화면 */
+    .app-shell.practicing { max-width: 980px; }
+    .app-shell.practicing .site-header { height: 78px; }
+    .hidden { display: none !important; }
+
+    .practice-top {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 12px; margin: 28px 0 16px;
+    }
+    .practice-top .eyebrow { margin-bottom: 4px; }
+    .practice-top h1 { font-size: 26px; letter-spacing: -1px; margin: 0; }
+    .stars { letter-spacing: 3px; font-size: 18px; color: var(--gold); }
+
+    .speech {
+      background: #f5f0e7; border-radius: 15px; padding: 18px 20px;
+      display: flex; gap: 14px; align-items: center; color: var(--brown); margin-bottom: 16px;
+    }
+    .speech .who { font-size: 12px; color: #917957; display: block; margin-bottom: 4px; }
+    .speech p { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.5px; line-height: 1.5; }
+    .listen {
+      flex: 0 0 auto; border: 1px solid var(--line); background: var(--paper);
+      color: var(--brown); border-radius: 12px; min-height: 44px; padding: 0 12px; font-weight: 700; font-size: 13px;
+    }
+
+    .progress-label {
+      display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px;
+    }
+    .track { height: 8px; background: #eadfce; border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+    .track > div { height: 100%; width: 0; background: var(--sage); border-radius: 99px; transition: width .3s; }
+
+    .zone-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .zone-card {
+      text-align: left; background: var(--paper); border: 1px solid var(--line);
+      border-radius: 18px; padding: 18px 16px; min-height: 132px; color: var(--deep);
+    }
+    .zone-card:hover { border-color: #cbbba6; }
+    .zone-card .em { font-size: 28px; display: block; margin-bottom: 8px; }
+    .zone-card strong { display: block; font-size: 17px; letter-spacing: -0.4px; }
+    .zone-card small { display: block; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+    .back-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .item-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .item-grid.four { grid-template-columns: repeat(2, 1fr); }
+    .item-card {
+      text-align: left; background: var(--paper); border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px; color: var(--deep);
+    }
+    .item-card.on { border: 2px solid #866641; background: #f1e8d9; }
+    .item-card .em { font-size: 30px; }
+    .item-card strong { display: block; margin-top: 6px; font-size: 16px; }
+    .item-card small { display: block; color: #7e6b58; margin-top: 4px; line-height: 1.4; }
+
+    .detail {
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 26px 28px; margin-bottom: 14px;
+    }
+    .detail h2 { margin: 6px 0 8px; font-size: 26px; letter-spacing: -0.8px; }
+    .detail .usage { color: var(--muted); line-height: 1.7; margin: 0 0 14px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 16px; }
+    .badge {
+      background: #f5f0e7; border-radius: 999px; padding: 6px 10px;
+      font-size: 13px; font-weight: 700; color: var(--brown);
+    }
+    .do-btn {
+      min-height: 52px; border-radius: 12px; border: 0; background: var(--sage); color: #fff;
+      font-weight: 700; font-size: 16px; padding: 0 18px;
+    }
+    .do-btn:disabled { opacity: .55; }
+    .do-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .clear-card { text-align: center; padding: 48px 28px 36px; }
+    .clear-card h2 { font-size: 30px; letter-spacing: -1px; margin: 8px 0; }
+    .record {
+      margin: 14px auto 0; max-width: 460px; background: #f5f0e7; border-radius: 14px;
+      padding: 14px 16px; color: var(--brown); font-weight: 700; line-height: 1.6;
+    }
+    .hint-toast {
+      margin-top: 12px; color: #8a5a32; font-size: 14px; font-weight: 700; min-height: 1.2em;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell { padding: 0 18px; }
+      .site-header { height: auto; padding: 16px 0; gap: 10px; }
+      .welcome-intro h1 { font-size: 32px; }
+      .welcome-grid, .zone-row, .item-grid, .item-grid.four { grid-template-columns: 1fr; }
+      .welcome-card { padding: 22px 18px; }
+      .header-meta span.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 바로가기</a>
+  <div class="app-shell" id="shell">
+    <header class="site-header">
+      <button class="brand" onclick="goHome()" type="button">
+        <span class="brand-mark" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16a4 4 0 0 1-4-4V8a2 2 0 0 1 2-2h10"/>
+            <path d="M9 6h9a2 2 0 0 1 2 2v5"/>
+            <path d="M4 20h16"/>
+            <path d="M8 16v4"/><path d="M16 16v4"/>
+          </svg>
+        </span>
+        <span>차근차근 <strong>화장실</strong>
+          <small>한마디씩, 천천히</small>
+          <small>위생용품 구분 · 이용 순서</small>
+        </span>
+      </button>
+      <div class="header-meta">
+        <span class="coin-pill" id="coinPill" style="display:none">별 <b id="hudCoin">0</b> / 5 · 시도 <b id="hudTry">0</b></span>
+        <button class="ghost-btn" id="ttsBtn" type="button" onclick="toggleTts()">음성 켜짐</button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section id="welcome" class="welcome-main">
+        <div class="welcome-intro">
+          <div class="kicker">A LITTLE PRACTICE, A CLEANER DAY</div>
+          <h1>화장실 한 칸의 시작,<br><em>알맞은 용품 하나.</em></h1>
+          <p class="lede">따뜻한 물처럼, 연습도 천천히.<br>나만의 속도로 공간별 위생용품과 이용 순서를 익혀요.</p>
+        </div>
+        <div class="welcome-grid">
+          <div class="welcome-card">
+            <span class="eyebrow">YOUR PRACTICE STARTS HERE</span>
+            <h2>반가워요, 탐험대!</h2>
+            <p class="welcome-description">연습할 방법을 고르고, 편하게 시작해요.</p>
+            <div class="modes" role="radiogroup" aria-label="연습 방법 선택">
+              <button type="button" class="mode-option selected" id="optMission" onclick="pickMode('mission')">
+                <span class="mode-icon">1</span>
+                <span><strong>1. 퀘스트 연습</strong><small>상황 보고, 용품을 순서대로 골라요</small></span>
+              </button>
+              <button type="button" class="mode-option" id="optExplore" onclick="pickMode('explore')">
+                <span class="mode-icon">2</span>
+                <span><strong>2. 자유 탐색</strong><small>세면대, 변기, 샤워부스를 구경해요</small></span>
+              </button>
+            </div>
+            <button class="start-button" type="button" onclick="begin()">
+              <span id="startLabel">연습 시작하기</span><span>→</span>
+            </button>
+            <div class="facts">
+              <div class="fact"><b>보고 고르기</b><span>공간에 맞는 용품</span></div>
+              <div class="fact"><b>힌트가 도와줘요</b><span>틀려도 다시</span></div>
+              <div class="fact"><b>5가지, 차근차근</b><span>손 · 이 · 용변 · 샤워 · 세수</span></div>
+            </div>
+            <p class="local-note">이름 입력 없이 바로 시작해요. 연습 내용은 저장하지 않으며 새로고침하면 사라져요. 안내는 기기의 음성으로 들려줘요.</p>
+          </div>
+          <aside class="welcome-aside">
+            <div class="seal">
+              <span class="label">WASH WITH CARE</span>
+              <span class="big">🧼</span>
+              <p>오늘의 작은 연습이,<br>내일의 혼자 하기로.</p>
+            </div>
+            <p class="aside-note">세면대 · 변기 · 샤워부스<br>용품을 상황과 순서에 맞게</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="practice" class="hidden">
+        <div class="practice-top">
+          <div>
+            <span class="eyebrow" id="stageEyebrow">퀘스트 1 / 5</span>
+            <h1 id="stageTitle">바깥놀이 후 손 씻기</h1>
+          </div>
+          <div class="stars" id="starRow" aria-label="별 코인">☆☆☆☆☆</div>
+        </div>
+        <div class="speech">
+          <div style="flex:1">
+            <span class="who" id="speechWho">탐험대</span>
+            <p id="speechText"></p>
+            <div class="hint-toast" id="hintLine"></div>
+          </div>
+          <button class="listen" type="button" onclick="replay()">다시 듣기</button>
+        </div>
+        <div class="progress-label"><span id="progressName">진행</span><span id="progressPct">0%</span></div>
+        <div class="track"><div id="progressBar"></div></div>
+
+        <div id="mapView"></div>
+        <div id="zoneView" class="hidden"></div>
+        <div id="clearView" class="hidden"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>작은 연습이 만드는 혼자 하기</span>
+      <span>중등 일상생활 · 위생</span>
+    </footer>
+  </div>
+
+<script>
+const ZONES = {
+  sink: {
+    id: 'sink', name: '세면대', icon: '🧼',
+    desc: '손 씻기, 얼굴 세안, 양치하기를 하는 곳이에요.',
+    items: [
+      { id: 'soap', name: '비누', emoji: '🧼', shortDesc: '손 씻기용 위생용품', usage: '손에 묻은 세균과 먼지를 씻어내요. 비누 거품을 내어 30초 동안 구석구석 문질러요.', steps: ['물 적시기', '비누 거품 30초', '물로 헹구기', '수건 닦기'], actionLabel: '비누로 손 씻기' },
+      { id: 'foam', name: '폼클렌징', emoji: '🫧', shortDesc: '얼굴 세안용 위생용품', usage: '얼굴을 깨끗하게 씻는 세안제예요. 손에서 거품을 낸 뒤 눈을 감고 얼굴을 부드럽게 닦아요.', steps: ['손 씻기', '폼클렌징 거품 세수', '미지근한 물 헹구기', '수건 톡톡'], actionLabel: '폼클렌징으로 세수하기' },
+      { id: 'brush_paste', name: '칫솔 & 치약', emoji: '🪥', shortDesc: '양치하기용 위생용품', usage: '치아를 깨끗이 닦아요. 칫솔에 완두콩 크기로 치약을 짜서 3분 동안 구석구석 닦아요.', steps: ['완두콩 크기 치약 짜기', '3분 구석구석 닦기', '물로 헹구기', '칫솔 정리'], actionLabel: '칫솔로 양치하기' }
+    ]
+  },
+  toilet: {
+    id: 'toilet', name: '변기', icon: '🚽',
+    desc: '용변을 본 뒤 깨끗하게 뒷처리하는 곳이에요.',
+    items: [
+      { id: 'tissue', name: '휴지', emoji: '🧻', shortDesc: '용변 후 앞에서 뒤로 깨끗이 닦기', usage: '용변 후 휴지를 적당량 뜯어 앞에서 뒤쪽 방향으로 깨끗하게 닦아요.', steps: ['적당량 뜯기', '앞에서 뒤로 닦기', '변기에 넣기'], actionLabel: '휴지로 닦기' },
+      { id: 'trashcan', name: '휴지통', emoji: '🗑️', shortDesc: '물에 녹지 않는 물티슈·쓰레기 버리기', usage: '변기가 막히지 않도록 물에 녹지 않는 물티슈나 쓰레기는 꼭 휴지통에 버려요.', steps: ['쓰레기 구분하기', '휴지통에 버리기'], actionLabel: '휴지통에 버리기' },
+      { id: 'flush', name: '변기통 물내리기', emoji: '🌊', shortDesc: '옷 정리 후 뚜껑 닫고 물 내리기', usage: '속옷과 바지를 바르게 입은 뒤 변기 뚜껑을 닫고 물 내림 버튼을 눌러 물을 내려요.', steps: ['옷 바르게 입기', '변기 뚜껑 닫기', '물 내림 버튼 누르기'], actionLabel: '변기 물 내리기' }
+    ]
+  },
+  shower: {
+    id: 'shower', name: '샤워부스', icon: '🚿',
+    desc: '따뜻한 물로 머리를 감고 온몸을 샤워하는 곳이에요.',
+    items: [
+      { id: 'showerhead', name: '샤워기', emoji: '🚿', shortDesc: '손등으로 물 온도 확인하고 적시기', usage: '손등으로 따뜻한 물 온도를 먼저 확인하고 머리와 온몸에 물을 적셔요.', steps: ['손등 물 온도 확인', '머리와 몸 적시기', '거품 깨끗이 헹구기'], actionLabel: '물 온도 확인하고 적시기' },
+      { id: 'shampoo', name: '샴푸', emoji: '🧴', shortDesc: '손가락 끝 지문으로 두피 마사지하며 감기', usage: '손톱이 아닌 손가락 끝 지문으로 두피를 부드럽게 마사지하며 머리를 감아요.', steps: ['머리카락 적시기', '손가락 끝 두피 마사지', '거품 깨끗이 헹구기'], actionLabel: '샴푸로 머리 감기' },
+      { id: 'conditioner', name: '린스', emoji: '💧', shortDesc: '샴푸 후 머리카락 끝에 바르기', usage: '샴푸 후 머리카락 끝부분에 바르고 잠시 뒤 미끌거리지 않게 물로 깨끗이 헹궈요.', steps: ['머리카락 끝에 바르기', '잠시 기다리기', '물로 깨끗이 헹구기'], actionLabel: '린스 바르고 헹구기' },
+      { id: 'bodywash', name: '바디워시', emoji: '🧽', shortDesc: '샤워타월에 거품을 내어 온몸 닦기', usage: '샤워타월에 바디워시 거품을 내어 목, 팔, 배, 다리, 발까지 구석구석 닦아요.', steps: ['샤워타월 거품 내기', '온몸 구석구석 닦기', '물로 거품 헹구기'], actionLabel: '바디워시로 몸 씻기' }
+    ]
+  }
+};
+
+const QUESTS = [
+  { id: 1, title: '바깥놀이 후 손 씻기', question: '바깥놀이를 하고 돌아왔어요. 손에 묻은 먼지를 씻으려면 세면대에서 비누를 골라 보세요.', steps: [{ zone: 'sink', item: 'soap', prompt: '세면대에 잘 왔어요. 이제 비누를 골라 손을 씻어 볼까요?' }], wrong: '손을 씻으려면 세면대로 가야 해요.' },
+  { id: 2, title: '점심 급식 후 양치', question: '점심 급식을 맛있게 먹었어요. 치아를 닦으려면 세면대에서 칫솔과 치약을 골라 보세요.', steps: [{ zone: 'sink', item: 'brush_paste', prompt: '세면대에 도착했어요. 칫솔과 치약 카드를 눌러 양치를 해 봐요.' }], wrong: '양치를 하려면 세면대로 가야 해요.' },
+  { id: 3, title: '화장실 용변 후 뒷처리', question: '볼일을 다 보았어요. 변기에서 휴지, 그다음 물 내리기를 하고, 세면대에서 비누로 손을 씻어 보세요.', steps: [
+    { zone: 'toilet', item: 'tissue', prompt: '변기에 잘 왔어요. 먼저 휴지를 골라 깨끗이 닦아 볼까요?' },
+    { zone: 'toilet', item: 'flush', prompt: '좋아요. 이제 변기통 물내리기를 골라 물을 내려 보세요.' },
+    { zone: 'sink', item: 'soap', prompt: '물까지 잘 내렸어요. 세면대로 가서 비누로 손을 씻어요.' }
+  ], wrong: '볼일을 본 뒤에는 먼저 변기로 가야 해요.' },
+  { id: 4, title: '체육 후 머리 감기와 샤워', question: '체육 시간에 땀을 흘렸어요. 샤워부스에서 샴푸로 머리를 감고, 바디워시로 몸을 씻어 보세요.', steps: [
+    { zone: 'shower', item: 'shampoo', prompt: '샤워부스에 잘 왔어요. 먼저 샴푸를 골라 머리를 감아 봐요.' },
+    { zone: 'shower', item: 'bodywash', prompt: '머리 감기 성공. 이제 바디워시를 골라 온몸을 씻어 봐요.' }
+  ], wrong: '머리를 감고 샤워하려면 샤워부스로 가야 해요.' },
+  { id: 5, title: '외출 후 얼굴 세수', question: '외출 후 얼굴에 먼지가 묻었어요. 세면대에서 얼굴 세안용 폼클렌징을 골라 보세요.', steps: [{ zone: 'sink', item: 'foam', prompt: '세면대에 도착했어요. 얼굴을 씻는 폼클렌징을 골라 보세요.' }], wrong: '얼굴 세수를 하려면 세면대로 가야 해요.' }
+];
+
+let chosen = 'mission';
+let mode = 'mission';
+let ttsOn = true;
+let questIdx = 0;
+let stepIdx = 0;
+let cleared = new Set();
+let attempts = 0;
+let zoneId = null;
+let itemId = null;
+let gauge = 0;
+let lastSpeech = '';
+
+function $(id) { return document.getElementById(id); }
+
+function speak(text) {
+  if (!ttsOn || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR';
+  u.rate = 0.94;
+  window.speechSynthesis.speak(u);
+}
+function say(text, who) {
+  lastSpeech = text;
+  $('speechText').textContent = text;
+  if (who) $('speechWho').textContent = who;
+  speak(text);
+}
+function replay() { speak(lastSpeech); }
+function toggleTts() {
+  ttsOn = !ttsOn;
+  $('ttsBtn').textContent = ttsOn ? '음성 켜짐' : '음성 꺼짐';
+  if (!ttsOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  else speak('음성 안내를 켰어요.');
+}
+
+function pickMode(m) {
+  chosen = m;
+  $('optMission').classList.toggle('selected', m === 'mission');
+  $('optExplore').classList.toggle('selected', m === 'explore');
+  $('startLabel').textContent = m === 'mission' ? '퀘스트 연습 시작하기' : '자유 탐색 시작하기';
+}
+
+function begin() {
+  mode = chosen;
+  questIdx = 0; stepIdx = 0; cleared = new Set(); attempts = 0;
+  $('welcome').classList.add('hidden');
+  $('practice').classList.remove('hidden');
+  $('shell').classList.add('practicing');
+  $('coinPill').style.display = mode === 'mission' ? 'inline-flex' : 'none';
+  if (mode === 'mission') startQuest(0);
+  else openMap('세면대, 변기, 샤워부스 중 가고 싶은 곳을 골라 보세요.', '자유 탐색');
+}
+
+function goHome() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  $('practice').classList.add('hidden');
+  $('welcome').classList.remove('hidden');
+  $('shell').classList.remove('practicing');
+  $('coinPill').style.display = 'none';
+}
+
+function itemOf(zone, id) { return ZONES[zone].items.find(i => i.id === id); }
+function currentStep() { return QUESTS[questIdx].steps[stepIdx]; }
+
+function hud() {
+  $('hudCoin').textContent = cleared.size;
+  $('hudTry').textContent = attempts;
+  $('starRow').textContent = QUESTS.map(q => cleared.has(q.id) ? '★' : '☆').join('');
+  if (mode !== 'mission') return;
+  const q = QUESTS[questIdx];
+  $('stageEyebrow').textContent = '퀘스트 ' + q.id + ' / ' + QUESTS.length;
+  $('stageTitle').textContent = q.title;
+  const labels = q.steps.map(s => ZONES[s.zone].name + ' · ' + itemOf(s.zone, s.item).name);
+  $('progressName').textContent = labels.join(' → ');
+  const pct = Math.round((cleared.size / QUESTS.length) * 100);
+  $('progressPct').textContent = pct + '%';
+  $('progressBar').style.width = pct + '%';
+}
+
+function openMap(text, who) {
+  zoneId = null; itemId = null; gauge = 0;
+  $('zoneView').classList.add('hidden');
+  $('clearView').classList.add('hidden');
+  $('mapView').classList.remove('hidden');
+  const hint = mode === 'mission'
+    ? '지금 갈 곳: ' + ZONES[currentStep().zone].name
+    : '가고 싶은 곳을 골라요';
+  $('mapView').innerHTML = '<div class="zone-row">' + ['sink','toilet','shower'].map(id => {
+    const z = ZONES[id];
+    return '<button type="button" class="zone-card" onclick="enterZone(\'' + id + '\')"><span class="em">' + z.icon + '</span><strong>' + z.name + '</strong><small>' + z.desc + '</small></button>';
+  }).join('') + '</div><div class="hint-toast">' + hint + '</div>';
+  if (mode === 'explore') {
+    $('stageEyebrow').textContent = '자유 탐색';
+    $('stageTitle').textContent = '화장실 둘러보기';
+    $('progressName').textContent = '세면대 · 변기 · 샤워부스';
+    $('progressPct').textContent = '';
+    $('progressBar').style.width = '0%';
+    $('starRow').textContent = '';
+  }
+  hud();
+  say(text, who);
+  $('hintLine').textContent = '';
+}
+
+function startQuest(i) {
+  questIdx = i; stepIdx = 0;
+  const q = QUESTS[i];
+  openMap(q.question, q.title);
+}
+
+function enterZone(id) {
+  if (mode === 'mission' && id !== currentStep().zone) {
+    attempts++;
+    hud();
+    const z = ZONES[id];
+    $('hintLine').textContent = '여기는 ' + z.name + '예요. ' + QUESTS[questIdx].wrong;
+    say('여기는 ' + z.name + '예요. ' + QUESTS[questIdx].wrong, '힌트');
+    return;
+  }
+  zoneId = id; itemId = null; gauge = 0;
+  $('mapView').classList.add('hidden');
+  $('zoneView').classList.remove('hidden');
+  renderZone();
+  const z = ZONES[id];
+  if (mode === 'mission') say(currentStep().prompt, QUESTS[questIdx].title);
+  else say(z.name + '에 왔어요. 사용할 위생용품을 골라 보세요.', z.name);
+}
+
+function renderZone() {
+  const z = ZONES[zoneId];
+  const cards = z.items.map(it => {
+    const on = itemId === it.id ? ' on' : '';
+    return '<button type="button" class="item-card' + on + '" onclick="selectItem(\'' + it.id + '\')"><span class="em">' + it.emoji + '</span><strong>' + it.name + '</strong><small>' + it.shortDesc + '</small></button>';
+  }).join('');
+  let detail = '';
+  if (itemId) {
+    const it = itemOf(zoneId, itemId);
+    detail = '<div class="detail"><span class="eyebrow">' + z.name + ' 용품</span><h2>' + it.emoji + ' ' + it.name + '</h2><p class="usage">' + it.usage + '</p><div class="badges">' +
+      it.steps.map((s, i) => '<span class="badge">' + (i + 1) + '. ' + s + '</span>').join('') +
+      '</div><div class="progress-label"><span>이용 순서</span><span id="gaugeText">' + gauge + '%</span></div><div class="track"><div id="gaugeBar" style="width:' + gauge + '%"></div></div><div class="do-row"><button class="do-btn" id="doBtn" type="button" onclick="doAction()"' + (gauge >= 100 ? ' disabled' : '') + '>' + (gauge >= 100 ? '순서를 완수했어요' : it.actionLabel) + '</button><button class="listen" type="button" onclick="speak(\'' + it.name + '. ' + it.usage.replace(/'/g, '') + '\')">설명 듣기</button></div></div>';
+  }
+  $('zoneView').innerHTML = '<div class="back-row"><button class="ghost-btn" type="button" onclick="backToMap()">← 화장실 맵</button><span class="eyebrow">' + z.icon + ' ' + z.name + '</span></div>' + detail + '<div class="item-grid' + (z.items.length === 4 ? ' four' : '') + '">' + cards + '</div>';
+}
+
+function backToMap() {
+  if (mode === 'mission') {
+    const z = ZONES[currentStep().zone];
+    openMap(z.name + '을(를) 찾아 눌러 보세요.', QUESTS[questIdx].title);
+  } else openMap('다른 곳도 둘러볼까요?', '자유 탐색');
+}
+
+function selectItem(id) {
+  const it = itemOf(zoneId, id);
+  if (mode === 'mission' && id !== currentStep().item) {
+    attempts++;
+    hud();
+    $('hintLine').textContent = '이것은 ' + it.name + '예요. 지금은 다른 용품이 필요해요.';
+    say('이것은 ' + it.name + '예요. 지금은 다른 용품이 필요해요. 다시 골라 볼까요?', '힌트');
+    return;
+  }
+  itemId = id; gauge = 0;
+  renderZone();
+  if (mode === 'mission') advance(it);
+  else say(it.name + '. ' + it.usage, it.name);
+}
+
+function doAction() {
+  if (!itemId || gauge >= 100) return;
+  gauge = Math.min(100, gauge + 50);
+  const it = itemOf(zoneId, itemId);
+  renderZone();
+  if (gauge >= 100) say(it.name + ' 이용 순서를 완수했어요.', '순서 완수');
+  else say('좋아요. 한 번 더 눌러 순서를 마무리해요.', '절반');
+}
+
+function advance(it) {
+  stepIdx++;
+  const q = QUESTS[questIdx];
+  if (stepIdx < q.steps.length) {
+    const next = q.steps[stepIdx];
+    hud();
+    if (next.zone !== zoneId) {
+      say(it.name + '까지 했어요. 이제 ' + ZONES[next.zone].name + '(으)로 가서 다음 용품을 골라요.', q.title);
+    } else {
+      say(it.name + '을(를) 잘 골랐어요. ' + next.prompt, q.title);
+    }
+    return;
+  }
+  cleared.add(q.id);
+  hud();
+  if (questIdx >= QUESTS.length - 1) {
+    setTimeout(showClear, 700);
+  } else {
+    say('퀘스트 ' + q.id + '을 마쳤어요. 다음으로 갈게요.', '잘했어요');
+    setTimeout(() => startQuest(questIdx + 1), 1600);
+  }
+}
+
+function levelText() {
+  if (cleared.size < QUESTS.length) return '학습목표 미도달';
+  if (attempts === 0) return '상 (도움 없이 스스로 완수)';
+  if (attempts <= 2) return '중 (언어적 힌트 1~2회 후 수행)';
+  return '하 (시각 단서·교사 안내가 더 필요)';
+}
+
+function showClear() {
+  $('mapView').classList.add('hidden');
+  $('zoneView').classList.add('hidden');
+  $('clearView').classList.remove('hidden');
+  $('stageEyebrow').textContent = '모두 마쳤어요';
+  $('stageTitle').textContent = '다섯 가지를 끝냈어요';
+  $('progressPct').textContent = '100%';
+  $('progressBar').style.width = '100%';
+  $('clearView').innerHTML = '<div class="welcome-card clear-card"><span class="eyebrow">ALL CLEAR</span><div style="font-size:54px">🧼</div><h2>차근차근, 다 해냈어요.</h2><p class="welcome-description">세면대, 변기, 샤워부스의 위생용품을 상황과 순서에 맞게 골랐어요.</p><div class="record">별 ' + cleared.size + ' / ' + QUESTS.length + ' · 잘못 고른 횟수 ' + attempts + '회<br>평가 참고 수준: ' + levelText() + '</div><button class="start-button" type="button" onclick="begin()" style="margin-top:22px"><span>처음부터 다시</span><span>→</span></button></div>';
+  say('다섯 가지 퀘스트를 모두 마쳤어요.', '모두 마쳤어요');
+}
+</script>
+</body>
+</html>
